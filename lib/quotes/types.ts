@@ -289,9 +289,12 @@ export function getQuoteSaveError(data: QuoteData) {
 }
 
 // A new quote pre-filled from an earlier one (the latest of the same type, like new
-// contracts start from the latest contract). The trip, flights, options, prices and
-// Incluye carry over; the client and the people start empty, and so does Reserva con,
-// which is calculated from the people. The editor sets today's date and the Vendedor.
+// contracts start from the latest contract). The trip, options, prices and Incluye carry
+// over; the client and the people start empty, and so does Reserva con, which is
+// calculated from the people. Dates and flight times start empty too: every trip has
+// its own, and an old Regreso left in place made the year guess jump ahead (e.g. Salida
+// 27 may + old Regreso 25 may -> 25 may of the next year). The editor sets today's date
+// and the Vendedor.
 export function createQuoteDataFrom(source: QuoteData): QuoteData {
   return {
     ...source,
@@ -301,11 +304,19 @@ export function createQuoteDataFrom(source: QuoteData): QuoteData {
     minors: "",
     minorAges: [],
     depositTotal: "",
+    travelDates: "",
+    travelRange: null,
+    departureDate: "",
+    departureTime: "",
+    returnDate: "",
+    returnTime: "",
+    liquidationDay: "",
+    liquidationMonth: "",
+    liquidationYear: "",
     options: source.options.map((option) =>
       option.rates ? { ...option, rates: option.rates.map((rate) => ({ ...rate })) } : { ...option }
     ),
     includes: source.includes.map((item) => ({ ...item })),
-    travelRange: source.travelRange ? { ...source.travelRange } : null,
     ...(source.open ? { open: cloneOpenSettings(source.open) } : null),
   };
 }

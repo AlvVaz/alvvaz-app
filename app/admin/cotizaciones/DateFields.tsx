@@ -15,6 +15,7 @@ import {
   toLiquidationParts,
   toShortDate,
 } from "@/lib/quotes/dates";
+import { departureToIso } from "@/lib/quotes/derived";
 import type { QuoteData } from "@/lib/quotes/types";
 
 import { FieldPopover, FieldTrigger } from "./InlineField";
@@ -229,7 +230,8 @@ export function LiquidationDateField({
 
 type FlightDatePart = "departureDate" | "returnDate";
 
-// Salida / Regreso date: one calendar, written as "7 ene". Opens on the travel dates' month when empty.
+// Salida / Regreso date: one calendar, written as "7 ene". Opens on the travel dates' month when
+// empty; Regreso without travel dates opens on Salida's month.
 export function FlightDateField({
   data,
   onChange,
@@ -238,7 +240,10 @@ export function FlightDateField({
   part,
 }: DateFieldProps & { part: FlightDatePart }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const travelDate = part === "departureDate" ? data.travelRange?.start : data.travelRange?.end;
+  const travelDate =
+    part === "departureDate"
+      ? data.travelRange?.start
+      : data.travelRange?.end ?? departureToIso(data);
   const year = travelDate ? parseIsoDate(travelDate).getFullYear() : new Date().getFullYear();
   const selected = data[part] ? fromShortDate(data[part], year) : null;
 

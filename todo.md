@@ -5,6 +5,23 @@
 - [ ] **Contract PDF route has no auth.** `app/contratos/[id]/pdf/route.ts` lives outside `/admin` and `/api/admin`, so `proxy.ts` does not check the session. Anyone with a contract id can download that contract's PDF. Move it under a protected path or add an admin check in the handler.
 - [ ] **Contracts bucket may be public.** `app/api/admin/contracts/[id]/pdf/route.ts` calls `getPublicUrl` and stores the result in `fileUrl`. Check in the Supabase dashboard whether the contracts bucket is public. If it is, make it private and serve files only through signed URLs or the authenticated route. (2026-11-15: Supabase `listBuckets` reports `contracts` as private; the stored `fileUrl` from `getPublicUrl` would not work publicly.)
 
+## Trips: completed status late / local vs prod mismatch (2026-12-02)
+
+- **Report:** contract #2479 (trip 2026-11-05 -> 2026-11-08) moved to "Viajes completados" 1-2 days after it ended. Local and prod showed different completed trips.
+- **Data:** clean. All trip dates are `YYYY-MM-DD`, none malformed. Issue is in how "today" and months are computed.
+- **Causes found:**
+  1. "Today" came from the server clock: UTC on Vercel, `America/Edmonton` on the dev Mac. From 17:00 local until midnight, prod was already on tomorrow.
+  2. Month grouping (`getTripMonthKey`/`getTripYear` in `lib/trips/admin-list.ts`) parses `"YYYY-MM-01"` as UTC midnight and reads it in local time. On local, 21 completed trips departing on the 1st land in the previous month (e.g. #2223 under October). A Jan 1 departure could vanish from the local list.
+  3. `unstable_cache` (30s) on `/admin/viajes` returns the stale entry first and refreshes in the background. First visit of the day shows the list from the last visit, often the day before. The "Completado" label is computed live in the browser, so it was right while the trip still sat under upcoming.
+  4. Rule was `returnDate < today`: a trip ending Nov 8 only counted as completed on Nov 9.
+- **Decisions:** business timezone is San Luis Potosí (`America/Mexico_City`). A trip counts as completed on its return day, from 12:00 noon (usual hotel checkout). Only the return date is stored, not the flight time, so one cutoff hour applies to every trip. Fixes go one at a time.
+- [x] **Fix 1:** `getBusinessToday()` in `lib/trips/admin-list.ts`, used for the completed/upcoming split, `currentYear` on the page, and the client "Completado" label.
+- [x] **Fix 2:** `getTripYearMonth()` reads year/month from the `YYYY-MM-DD` text; `createdAt` fallback uses business time. Checked against the DB under UTC, Edmonton and Mexico City: same month counts in all three (Nov 2026 = 35), 0 misgrouped trips.
+- [x] **Fix 3:** `app/admin/viajes/page.tsx` passes `today` (business date) into `getCachedTripsPageData`. `unstable_cache` builds its key from the arguments (`${fixedKey}-${JSON.stringify(args)}` in Next 16.1.1), so a new day misses the cache and builds a fresh list instead of serving yesterday's. Same-day 30s cache and tag invalidation on edits unchanged. Only the Viajes page cache is affected.
+- [x] **Fix 4:** `getTripsCompletedThrough()` = business date of (now - 12h). Completed `returnDate <= completedThrough`, upcoming `> completedThrough` (or no return date); same rule for the "Completado" label. The Viajes cache key uses `completedThrough`, so it changes at noon. Checked: #2479 (returns Nov 8) is upcoming at 11:59 and completed at 12:00 SLP under UTC and Edmonton; every trip lands in exactly one list (545 + 113 = 658).
+- [ ] **Verify in the browser** (logged in, local and prod after deploy): same upcoming/completed lists and month counts on both. Not done from this workspace.
+- [ ] **Cleanup (optional):** `toDateOnly` in `lib/trips/admin-list.ts` is no longer used.
+
 ## Storage egress (2026-11-15)
 
 - **Problem:** Supabase Free plan cached egress hit 17.82 / 5 GB in the 18 Oct-18 Nov 2026 cycle (also over in the previous cycle). Supabase warned the org would be restricted from 17 Nov 2026 if still over quota; usage resets 18 Nov. Free plan overages are not billed; restriction lifts at reset or immediately on upgrade to Pro. Owner was considering Pro to avoid downtime.

@@ -4,7 +4,9 @@ import { SectionHeading } from "@/components/section-heading";
 import { ADMIN_TRIPS_CACHE_TAG } from "@/lib/admin-cache-tags";
 import {
   buildCompletedTripMonthGroups,
+  getBusinessToday,
   getCompletedTripWhere,
+  getTripsCompletedThrough,
   getTripYearWhere,
   getUpcomingTripWhere,
 } from "@/lib/trips/admin-list";
@@ -25,16 +27,19 @@ export const dynamic = "force-dynamic";
 
 const ADMIN_TRIPS_CACHE_SECONDS = 30;
 
+// `completedThrough` is part of the cache key: unstable_cache serves stale entries
+// while it refreshes in the background, so without it the first visit after the
+// noon cutoff would show the previous upcoming/completed split.
 const getCachedTripsPageData = unstable_cache(
-  async (currentYear: number) => {
+  async (currentYear: number, completedThrough: string) => {
     const upcomingCurrentYearWhere = {
-      AND: [getTripYearWhere(currentYear), getUpcomingTripWhere()],
+      AND: [getTripYearWhere(currentYear), getUpcomingTripWhere(completedThrough)],
     };
 
     const [upcomingTrips, completedRows] = await Promise.all([
       getTrips({ where: upcomingCurrentYearWhere }),
       prisma.trip.findMany({
-        where: getCompletedTripWhere(),
+        where: getCompletedTripWhere(completedThrough),
         select: {
           id: true,
           departureDate: true,
@@ -57,9 +62,10 @@ const getCachedTripsPageData = unstable_cache(
 );
 
 export default async function ViajesAdminPage() {
-  const currentYear = new Date().getFullYear();
+  const currentYear = Number(getBusinessToday().slice(0, 4));
   const { upcomingTrips, completedMonthGroups } = await getCachedTripsPageData(
-    currentYear
+    currentYear,
+    getTripsCompletedThrough()
   );
 
   return (

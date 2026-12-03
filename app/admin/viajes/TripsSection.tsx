@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import type { Trip } from "@/lib/db";
+import { getBusinessToday, getTripsCompletedThrough } from "@/lib/trips/admin-list";
 import { Button } from "@/components/ui/button";
 import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 
@@ -195,8 +196,8 @@ export default function TripsSection({
   };
 
   const msPerDay = 1000 * 60 * 60 * 24;
-  const today = new Date();
-  const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const startOfToday = toLocalDate(getBusinessToday());
+  const completedThrough = getTripsCompletedThrough();
 
   const getTripDates = (trip: Trip) => {
     const departure = trip.departureDate ? toLocalDate(trip.departureDate) : null;
@@ -318,8 +319,10 @@ export default function TripsSection({
                   >
                     <summary className="cursor-pointer list-none px-6 py-4 [&::-webkit-details-marker]:hidden">
                       {(() => {
-                        const { departure, returnDate } = getTripDates(trip);
-                        const completed = returnDate ? returnDate < startOfToday : false;
+                        const { departure } = getTripDates(trip);
+                        const completed = trip.returnDate
+                          ? trip.returnDate <= completedThrough
+                          : false;
                         const daysUntil = departure ? getDaysUntil(departure) : null;
                         const tone = getProgressTone(daysUntil, completed);
                         const label = getProgressLabel(daysUntil, completed);

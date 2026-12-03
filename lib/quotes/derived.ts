@@ -33,7 +33,7 @@ function formatMoneyInput(value: string) {
 
 // The Salida flight date is stored without a year ("7 ene"). Use the year that
 // puts it closest to the trip start, or the next upcoming one without trip dates.
-function departureToIso(data: QuoteData) {
+export function departureToIso(data: QuoteData) {
   const start = data.travelRange?.start;
   const reference = start ?? toIsoDate(new Date());
   const year = parseIsoDate(reference).getFullYear();
@@ -121,7 +121,14 @@ export function applyDerivedFields(previous: QuoteData, next: QuoteData): QuoteD
   if (range && rangeChanged) {
     result.departureDate = toShortDate(range.start);
     result.returnDate = toShortDate(range.end);
-  } else if (next.departureDate !== previous.departureDate || next.returnDate !== previous.returnDate) {
+  } else if (next.departureDate !== previous.departureDate) {
+    // Salida changed by hand: Regreso (date and time) and Fechas de viaje are cleared instead
+    // of guessed. A kept Regreso earlier than the new Salida was read as next year (25 may -> 2028).
+    result.returnDate = "";
+    result.returnTime = "";
+    result.travelRange = null;
+    result.travelDates = "";
+  } else if (next.returnDate !== previous.returnDate) {
     // The other way around: Salida + Regreso fill Fechas de viaje.
     const start = departureToIso(result);
     const end = start ? shortDateOnOrAfter(result.returnDate, start) : null;
