@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { DateInput } from "@/components/ui/date-input";
 
 type NewIssueFormProps = {
   action: (
@@ -42,9 +43,9 @@ export function NewIssueForm({ action }: NewIssueFormProps) {
           <label className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">
             Fecha de publicación
           </label>
-          <input
-            type="date"
+          <DateInput
             name="publishedAt"
+            label="Fecha de publicación"
             className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm"
           />
         </div>

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { DateInput } from "@/components/ui/date-input";
 import { cn } from "@/lib/utils";
 
 type FilterMode = "range" | "month" | "year";
@@ -237,10 +238,10 @@ export function AnalysisFilters({
           <label className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">
             Desde
           </label>
-          <input
-            type="date"
+          <DateInput
+            label="Desde"
             value={fromValue}
-            onChange={(event) => setFromValue(event.target.value)}
+            onChange={setFromValue}
             className="w-full rounded-2xl border border-slate-200 px-4 py-2"
           />
         </div>
@@ -248,10 +249,10 @@ export function AnalysisFilters({
           <label className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">
             Hasta
           </label>
-          <input
-            type="date"
+          <DateInput
+            label="Hasta"
             value={toValue}
-            onChange={(event) => setToValue(event.target.value)}
+            onChange={setToValue}
             className="w-full rounded-2xl border border-slate-200 px-4 py-2"
           />
         </div>

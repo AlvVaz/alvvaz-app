@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { DateInput } from "@/components/ui/date-input";
 import { cn } from "@/lib/utils";
 
 import IssueShareButton from "./IssueShareButton";
@@ -229,9 +230,9 @@ export function MagazineIssuesManager({
                     <label className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">
                       Fecha de publicación
                     </label>
-                    <input
-                      type="date"
+                    <DateInput
                       name="publishedAt"
+                      label="Fecha de publicación"
                       defaultValue={issue.publishedAt ? issue.publishedAt.slice(0, 10) : ""}
                       className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm"
                     />

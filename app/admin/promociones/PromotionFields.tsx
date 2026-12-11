@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
 
 import { TagsInput } from "./TagsInput";
+import { DateInput } from "@/components/ui/date-input";
 import { ThemedSelect } from "@/components/ui/themed-select";
 
 import type { Promotion } from "@/lib/db";
@@ -293,9 +294,9 @@ Spa`}
           <label className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">
             Fecha disponible (desde)
           </label>
-          <input
+          <DateInput
             name="availableFrom"
-            type="date"
+            label="Fecha disponible (desde)"
             defaultValue={defaults?.availableFrom ?? ""}
             className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm"
           />
@@ -304,9 +305,9 @@ Spa`}
           <label className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">
             Fecha disponible (hasta)
           </label>
-          <input
+          <DateInput
             name="availableTo"
-            type="date"
+            label="Fecha disponible (hasta)"
             defaultValue={defaults?.availableTo ?? ""}
             className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm"
           />

@@ -19,8 +19,25 @@
 - [x] **Fix 2:** `getTripYearMonth()` reads year/month from the `YYYY-MM-DD` text; `createdAt` fallback uses business time. Checked against the DB under UTC, Edmonton and Mexico City: same month counts in all three (Nov 2026 = 35), 0 misgrouped trips.
 - [x] **Fix 3:** `app/admin/viajes/page.tsx` passes `today` (business date) into `getCachedTripsPageData`. `unstable_cache` builds its key from the arguments (`${fixedKey}-${JSON.stringify(args)}` in Next 16.1.1), so a new day misses the cache and builds a fresh list instead of serving yesterday's. Same-day 30s cache and tag invalidation on edits unchanged. Only the Viajes page cache is affected.
 - [x] **Fix 4:** `getTripsCompletedThrough()` = business date of (now - 12h). Completed `returnDate <= completedThrough`, upcoming `> completedThrough` (or no return date); same rule for the "Completado" label. The Viajes cache key uses `completedThrough`, so it changes at noon. Checked: #2479 (returns Nov 8) is upcoming at 11:59 and completed at 12:00 SLP under UTC and Edmonton; every trip lands in exactly one list (545 + 113 = 658).
+- **Status (2026-12-03):** all 4 fixes done, lint and typecheck clean (only the pre-existing `admin/clients` error in generated `.next/dev/types`). Committed on `master` as `de36e0a` together with the quote calendar fix below. Files: `lib/trips/admin-list.ts`, `app/admin/viajes/page.tsx`, `app/admin/viajes/TripsSection.tsx`.
+- **DB load:** no change. Same queries; the Viajes cache now also rebuilds once a day at noon. No database load problem was found.
+- [x] **Commit:** `de36e0a` on `master` (trips + quotes in one commit).
+- [x] **Pushed** to `origin/master` (`de36e0a`).
+- [ ] **Check the production deploy** went out on Vercel.
 - [ ] **Verify in the browser** (logged in, local and prod after deploy): same upcoming/completed lists and month counts on both. Not done from this workspace.
 - [ ] **Cleanup (optional):** `toDateOnly` in `lib/trips/admin-list.ts` is no longer used.
+
+## Cotizaciones: Regreso calendar jumps to next year (2026-12-03)
+
+- **Report (client):** quoting 27-30 May 2027, the Regreso calendar opened on May 2028 and had to be scrolled back by hand. "En ocasiones".
+- **Cause:** a new quote copied the previous quote's dates (`createQuoteDataFrom`). Salida/Regreso are stored without a year ("27 may"), and `shortDateOnOrAfter` in `lib/quotes/derived.ts` picks the first year where Regreso is on or after Salida. Moving Salida past the old Regreso (old 20-25 may 2027, new Salida 27 may) made Regreso 25 may 2028, and the calendar opens on that. Reproduced with the real code.
+- **Decisions:** no dates suggested from the old quote. Changing Salida by hand always clears Regreso (date and time), even if it still fits. Trips never last more than 2 weeks (agency).
+- [x] New quotes start with Fechas de viaje, Salida, Regreso, both flight times and the liquidación date empty ("N días antes" still carries over). `lib/quotes/types.ts`.
+- [x] Changing Salida clears Regreso date, Regreso time and Fechas de viaje; they fill again when Regreso is picked. Picking Fechas de viaje still fills both dates. `lib/quotes/derived.ts`.
+- [x] Regreso calendar opens on Salida's month when there are no travel dates (`departureToIso` exported). `app/admin/cotizaciones/DateFields.tsx`.
+- **Checked:** scripted runs of `applyDerivedFields` / `createQuoteDataFrom`: client's case, small Salida change, fresh quote, Fechas de viaje across New Year (28 dic -> 3 ene), liquidación follows Salida. Lint and typecheck clean. Committed in `de36e0a`.
+- **Known limit:** picking a Regreso earlier than Salida in the calendar is still read as next year; kept on purpose so New Year trips work.
+- [ ] **Verify in the browser:** new quote from a previous one starts with empty dates; change Salida on a saved quote and check Regreso clears and its calendar opens on Salida's month.
 
 ## Storage egress (2026-11-15)
 

@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import type { Contract, TripTraveler } from "@/lib/db";
 import { Button } from "@/components/ui/button";
 import { ThemedSelect } from "@/components/ui/themed-select";
+import { DateInput } from "@/components/ui/date-input";
 import { useContractsToast } from "./ContractsToastProvider";
 import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 
@@ -916,12 +917,12 @@ export function ContractForm({
         <label className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">
           Fecha de reserva
         </label>
-        <input
-          type="date"
+        <DateInput
           name="reservationDate"
+          label="Fecha de reserva"
           required
           value={reservationDateValue}
-          onChange={(event) => setReservationDateValue(event.target.value)}
+          onChange={setReservationDateValue}
           className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm"
         />
       </div>
@@ -1110,11 +1111,11 @@ export function ContractForm({
         <label className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">
           Fecha de inicio
         </label>
-        <input
-          type="date"
+        <DateInput
           name="departureDate"
+          label="Fecha de inicio"
           value={departureDateValue}
-          onChange={(event) => setDepartureDateValue(event.target.value)}
+          onChange={setDepartureDateValue}
           className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm"
         />
       </div>
@@ -1123,9 +1124,9 @@ export function ContractForm({
         <label className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">
           Fecha de regreso
         </label>
-        <input
-          type="date"
+        <DateInput
           name="returnDate"
+          label="Fecha de regreso"
           defaultValue={seedContract?.returnDate ?? ""}
           className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm"
         />
@@ -1253,12 +1254,12 @@ export function ContractForm({
         <label className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">
           Liquidación del viaje
         </label>
-        <input
-          type="date"
+        <DateInput
           name="liquidationDate"
+          label="Liquidación del viaje"
           value={liquidationDateValue}
-          onChange={(event) => {
-            setLiquidationDateValue(event.target.value);
+          onChange={(value) => {
+            setLiquidationDateValue(value);
             setIsLiquidationAuto(false);
           }}
           className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm"
@@ -1340,11 +1341,11 @@ export function ContractForm({
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">
                 Inicio de pagos
               </p>
-              <input
-                type="date"
+              <DateInput
+                label="Inicio de pagos"
                 value={paymentPlanStartDate}
-                onChange={(event) => {
-                  setPaymentPlanStartDate(event.target.value);
+                onChange={(value) => {
+                  setPaymentPlanStartDate(value);
                   setPaymentPlanStartTouched(true);
                   setPaymentPlanCountTouched(false);
                 }}

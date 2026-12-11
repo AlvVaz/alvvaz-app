@@ -3,6 +3,7 @@
 import { FormEvent, WheelEvent, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { DateInput } from "@/components/ui/date-input";
 import { ThemedSelect } from "@/components/ui/themed-select";
 import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
@@ -319,10 +320,10 @@ export function AddTransactionModal({
               <span className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">
                 Fecha
               </span>
-              <input
+              <DateInput
+                label="Fecha"
                 value={date}
-                onChange={(event) => setDate(event.target.value)}
-                type="date"
+                onChange={setDate}
                 className={fieldClass}
               />
             </label>

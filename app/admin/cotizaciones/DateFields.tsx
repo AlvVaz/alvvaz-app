@@ -2,16 +2,15 @@
 
 import { useState } from "react";
 
+import { MiniCalendar } from "@/components/ui/date-input";
 import {
   formatQuoteTime,
   formatTravelRange,
   fromLiquidationParts,
   fromShortDate,
-  MONTHS_LONG,
   parseIsoDate,
   parseQuoteTime,
   type QuoteTime,
-  toIsoDate,
   toLiquidationParts,
   toShortDate,
 } from "@/lib/quotes/dates";
@@ -19,98 +18,6 @@ import { departureToIso } from "@/lib/quotes/derived";
 import type { QuoteData } from "@/lib/quotes/types";
 
 import { FieldPopover, FieldTrigger } from "./InlineField";
-
-const WEEKDAYS = ["D", "L", "M", "M", "J", "V", "S"];
-
-const navButton =
-  "flex h-8 w-8 items-center justify-center rounded-full text-slate-600 transition hover:bg-slate-100 hover:text-brand-900";
-
-type MiniCalendarProps = {
-  start: string | null;
-  end: string | null;
-  // Month to show when nothing is selected yet (defaults to today).
-  initialMonth?: string | null;
-  // Range mode previews the range under the cursor once a start is picked.
-  range?: boolean;
-  onPick: (iso: string) => void;
-};
-
-function MiniCalendar({ start, end, initialMonth, range = false, onPick }: MiniCalendarProps) {
-  const today = toIsoDate(new Date());
-  const [view, setView] = useState(() => {
-    const seed = start ?? initialMonth;
-    const base = seed ? parseIsoDate(seed) : new Date();
-    return new Date(base.getFullYear(), base.getMonth(), 1);
-  });
-  const [hovered, setHovered] = useState<string | null>(null);
-
-  const year = view.getFullYear();
-  const month = view.getMonth();
-  const leadingBlanks = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const rangeEnd = end ?? (range && start && hovered && hovered > start ? hovered : null);
-
-  return (
-    <div>
-      <div className="flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => setView(new Date(year, month - 1, 1))}
-          aria-label="Mes anterior"
-          className={navButton}
-        >
-          ‹
-        </button>
-        <span className="text-sm font-semibold capitalize text-brand-950">
-          {MONTHS_LONG[month]} {year}
-        </span>
-        <button
-          type="button"
-          onClick={() => setView(new Date(year, month + 1, 1))}
-          aria-label="Mes siguiente"
-          className={navButton}
-        >
-          ›
-        </button>
-      </div>
-      <div className="mt-2 grid grid-cols-7 text-center text-[10px] font-semibold text-slate-400">
-        {WEEKDAYS.map((day, index) => (
-          <span key={index} className="py-1">
-            {day}
-          </span>
-        ))}
-      </div>
-      <div className="grid grid-cols-7 gap-y-1" onMouseLeave={() => setHovered(null)}>
-        {Array.from({ length: leadingBlanks }, (_, index) => (
-          <span key={`blank-${index}`} />
-        ))}
-        {Array.from({ length: daysInMonth }, (_, index) => {
-          const iso = toIsoDate(new Date(year, month, index + 1));
-          const isEndpoint = iso === start || iso === rangeEnd;
-          const isInRange = Boolean(start && rangeEnd && iso > start && iso < rangeEnd);
-          return (
-            <button
-              key={iso}
-              type="button"
-              onClick={() => onPick(iso)}
-              onMouseEnter={() => setHovered(iso)}
-              aria-pressed={isEndpoint}
-              className={`mx-auto flex h-9 w-9 items-center justify-center rounded-full text-sm transition ${
-                isEndpoint
-                  ? "bg-brand-950 font-semibold text-white"
-                  : isInRange
-                    ? "bg-brand-100 text-brand-900"
-                    : "text-slate-700 hover:bg-slate-100"
-              } ${iso === today && !isEndpoint ? "font-bold text-brand-700 ring-1 ring-brand-300" : ""}`}
-            >
-              {index + 1}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 type DateFieldProps = {
   data: QuoteData;

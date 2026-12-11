@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import type { Trip, TripTraveler } from "@/lib/db";
 import { Button } from "@/components/ui/button";
 import { useConfirmDialog } from "@/components/ui/confirm-dialog";
+import { DateInput } from "@/components/ui/date-input";
 
 type TripFormProps = {
   action: (formData: FormData) => void;
@@ -251,9 +252,9 @@ export function TripForm({ action, deleteAction, initialTrip, submitLabel }: Tri
         <label className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">
           Fecha de salida
         </label>
-        <input
-          type="date"
+        <DateInput
           name="departureDate"
+          label="Fecha de salida"
           defaultValue={initialTrip?.departureDate ?? ""}
           className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm"
         />
@@ -263,9 +264,9 @@ export function TripForm({ action, deleteAction, initialTrip, submitLabel }: Tri
         <label className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">
           Fecha de regreso
         </label>
-        <input
-          type="date"
+        <DateInput
           name="returnDate"
+          label="Fecha de regreso"
           defaultValue={initialTrip?.returnDate ?? ""}
           className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm"
         />

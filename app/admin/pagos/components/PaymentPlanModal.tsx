@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { DateInput } from "@/components/ui/date-input";
 import { ThemedSelect } from "@/components/ui/themed-select";
 import type { PaymentPlan, PaymentPlanFrequency } from "@/lib/payment-plans";
 
@@ -476,13 +477,13 @@ export function PaymentPlanModal({
               <span className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">
                 Inicio de pagos
               </span>
-              <input
+              <DateInput
+                label="Inicio de pagos"
                 value={startDate}
-                onChange={(event) => {
-                  setStartDate(event.target.value);
+                onChange={(value) => {
+                  setStartDate(value);
                   setInstallmentCountTouched(false);
                 }}
-                type="date"
                 required
                 className={fieldClass}
               />
@@ -492,10 +493,10 @@ export function PaymentPlanModal({
               <span className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">
                 Fecha límite
               </span>
-              <input
+              <DateInput
+                label="Fecha límite"
                 value={endDate}
-                onChange={(event) => setEndDate(event.target.value)}
-                type="date"
+                onChange={setEndDate}
                 required
                 className={fieldClass}
               />
@@ -586,12 +587,12 @@ export function PaymentPlanModal({
                       <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand-600">
                         Fecha
                       </span>
-                      <input
+                      <DateInput
+                        label="Fecha"
                         value={installment.dueDate}
-                        onChange={(event) =>
-                          updateInstallmentDraft(installment.number, "dueDate", event.target.value)
+                        onChange={(value) =>
+                          updateInstallmentDraft(installment.number, "dueDate", value)
                         }
-                        type="date"
                         required
                         className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
                       />
