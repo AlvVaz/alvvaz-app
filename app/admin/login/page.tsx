@@ -17,6 +17,8 @@ export default async function AdminLoginPage() {
     hasUsers = (await prisma.adminUser.count()) > 0;
   } catch (error) {
     console.error("Admin login check failed:", error);
+    // Unknown user count: show the normal login, never the first-owner setup form.
+    hasUsers = true;
     serverError = "No se pudo conectar a la base de datos.";
   }
 
