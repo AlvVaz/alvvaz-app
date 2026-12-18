@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 
 import { Container } from "@/components/container";
+import { FallbackImage } from "@/components/fallback-image";
 import { SectionHeading } from "@/components/section-heading";
 import { buttonLinkStyles } from "@/components/ui/button";
 import { getMagazineIssues } from "@/lib/db";
@@ -42,7 +42,7 @@ export default async function MagazinePage() {
                 >
                   <div className="space-y-3">
                     <div className="relative h-44 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
-                      <Image
+                      <FallbackImage
                         src={issue.thumbnailUrl || "/magazine/placeholders/01.svg"}
                         alt={`Miniatura de ${issue.title}`}
                         fill

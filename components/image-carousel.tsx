@@ -1,8 +1,9 @@
 "use client";
 
-import Image, { getImageProps } from "next/image";
+import { getImageProps } from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { FallbackImage } from "@/components/fallback-image";
 import { cn } from "@/lib/utils";
 
 // Shared by the rendered <Image> and the preloader so both request the same optimized file.
@@ -167,7 +168,7 @@ export function ImageCarousel({
             className="relative h-full w-full flex-shrink-0 bg-brand-100/30"
             aria-hidden={index !== imageIndex}
           >
-            <Image
+            <FallbackImage
               src={image.src}
               alt={image.alt}
               fill
