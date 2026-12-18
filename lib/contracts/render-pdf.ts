@@ -113,12 +113,14 @@ const CANCELLATION_TIERS: [string, string][] = [
 ];
 
 const CSS = `
-:root{--navy:#1f2c42;--navy-2:#2b405a;--blue:#2c6faf;--sky:#3f9fc4;--mist:#bdd0e7;--ice:#eef3fa;--ink:#16202f;--muted:#5d6b80;--line:#d9e2ee;--rose:#c81e4a;--rose-soft:#fde8ee}
+:root{--navy:#1f2c42;--navy-2:#2b405a;--blue:#2c6faf;--sky:#3f9fc4;--mist:#bdd0e7;--ice:#eef3fa;--ink:#16202f;--muted:#5d6b80;--line:#d9e2ee;--rose:#c81e4a;--rose-soft:#fde8ee;--scale:.94}
 @page{size:Letter;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:8.5in}
 body{font-family:Manrope,system-ui,sans-serif;color:var(--ink);font-size:9.5pt;line-height:1.4;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.page{width:8.5in;min-height:11in;position:relative;display:flex;flex-direction:column}
+/* Shrinks the whole contract evenly by --scale; the page is enlarged by the same
+   factor first, so it still fills exactly one Letter sheet edge to edge. */
+.page{zoom:var(--scale);width:calc(8.5in / var(--scale));min-height:calc(11in / var(--scale));position:relative;display:flex;flex-direction:column}
 .pad{padding:0 0.5in}
 .label{font-size:7pt;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .num{font-variant-numeric:tabular-nums}
