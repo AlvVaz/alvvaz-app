@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import HTMLFlipBook from "react-pageflip";
 import {
   forwardRef,
@@ -10,6 +9,8 @@ import {
   useState,
   type CSSProperties,
 } from "react";
+
+import { FallbackImage } from "@/components/fallback-image";
 
 type MagazinePage = {
   id: string;
@@ -33,9 +34,9 @@ const PAGE_SIZES = `(max-width: ${MOBILE_BREAKPOINT}px) 100vw, ${MAX_BOOK_WIDTH 
 const FlipPage = forwardRef<HTMLDivElement, MagazinePage>(({ imageUrl, title, pageNumber }, ref) => (
   <div ref={ref} className="h-full w-full bg-white">
     <div className="relative h-full w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_20px_50px_rgba(15,23,42,0.08)]">
-      {/* next/image serves a resized, cached copy from Vercel instead of the multi-MB
-          Supabase original, which kept blowing through the storage egress quota. */}
-      <Image
+      {/* Resized by Supabase (lib/supabase/image-loader.ts) instead of the multi-MB
+          original; falls back to the original if resizing fails. */}
+      <FallbackImage
         src={imageUrl}
         alt={title ? `${title} — Página ${pageNumber}` : `Página ${pageNumber}`}
         fill

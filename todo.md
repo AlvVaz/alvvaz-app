@@ -65,6 +65,21 @@
 - [ ] **Vercel Hobby plan (revisit before launch):** Hobby is for non-commercial use per Vercel's fair use terms, so the live business site may need Pro. Over Hobby image limits, new images fail with 402 (cached ones keep working); no charges.
 - [ ] **Merged branches:** `fix/storage-egress` and `fix/magazine-next-image` can be deleted locally and on GitHub.
 
+## Images off Vercel (2026-12-18, branch `image-loader`)
+
+- **Problem:** Vercel Hobby image optimization over limit (cache writes 209K/100K, reads 351K/300K, transformations 4.8K/5K). Over the limit, new images fail with 402. Owner wants no Vercel image processing and no extra cost.
+- **Changes:**
+  - `lib/supabase/image-loader.ts` (`images.loader: "custom"`): Supabase Storage public images go through Supabase Image Transformations (`/render/image/public/...`, width capped at 2000). Local `/public` files are served as-is. Vercel never processes images.
+  - `components/fallback-image.tsx`: if a resized image fails, it reloads the original file. Used by `FlipBook`, `/magazine` covers and `ImageCarousel`.
+  - Site images in `/public` shrunk once (46 of 58 changed; 11 already small kept; 2000px max, same name/format, EXIF rotation applied): 50 MB -> ~12.9 MB (`roma1.jpg` 13 MB -> 350 KB). `logoalvvaz.png` left untouched (embedded in contract/quote PDFs).
+  - `next.config.ts`: removed `minimumCacheTTL` and `remotePatterns` (only used by Vercel's optimizer).
+- **Supabase cost:** Pro includes 100 distinct origin images/month, then $5 per 1,000. Hard block is the org **Spend Cap ON** (Billing > Cost Control), which disallows over-usage instead of billing it. Past the quota, `FallbackImage` shows originals. `/promociones` alone has ~55 Supabase images, so the quota will likely run out early each month.
+- **Validation:** typecheck and lint clean. Loader URL tests pass. One real Supabase transform: 468 KB JPEG -> 81 KB WebP at 828px. Local home page has 0 `/_next/image` URLs. Supabase pages not checked locally (no DB on plane Wi-Fi).
+- [ ] **Owner:** confirm Supabase Spend Cap is ON.
+- [ ] **Verify on preview:** `/promociones` and one magazine issue load `.../render/image/...` URLs, no broken images; Vercel Usage image metrics stop growing.
+- [ ] **Old uploads (before 2026-11-15):** still raw 2-5 MB with `cache-control: max-age=undefined`; when the quota runs out, fallback serves them raw. One-time recompress + cacheControl fix would help.
+- [ ] **Compute:** project is on Nano; Pro's compute credit may cover Micro (check before changing; restart ~1-2 min).
+
 ## Contract PDF template (2026-10-29)
 
 - **Files:** production HTML/CSS is in `lib/contracts/render-pdf.ts`; `design/contrato-reserva/contrato.html` is the synchronized reference. This close-out is recorded in `todo.md`; no routes, dependencies, environment files, backend logic, storage, schema or database data changed.
