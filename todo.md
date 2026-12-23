@@ -80,6 +80,14 @@
 - [ ] **Old uploads (before 2026-11-15):** still raw 2-5 MB with `cache-control: max-age=undefined`; when the quota runs out, fallback serves them raw. One-time recompress + cacheControl fix would help.
 - [ ] **Compute:** project is on Nano; Pro's compute credit may cover Micro (check before changing; restart ~1-2 min).
 
+## Contract PDF file name (2026-12-23)
+
+- **Request:** save contracts as `CONTRATO 2443 NOMBRE DEL CLIENTE.pdf` instead of the trip title and number.
+- **Changes:** `buildContractPdfName()` in `lib/contracts/file-name.ts`, used by the save, view and send actions and the PDF's internal title. Printed design and storage paths unchanged.
+- **Existing contracts:** new file name applies right away; the internal title updates when the PDF is generated again.
+- [ ] **Verify in the browser:** save and view a contract PDF, check the name.
+- [ ] **Possible bug (not touched):** the send button in `ContractForm.tsx` expects `signedUrl` from `POST /api/admin/contracts/[id]/pdf`, which only returns `fileUrl` and `storagePath`.
+
 ## Contract PDF template (2026-10-29)
 
 - **Files:** production HTML/CSS is in `lib/contracts/render-pdf.ts`; `design/contrato-reserva/contrato.html` is the synchronized reference. This close-out is recorded in `todo.md`; no routes, dependencies, environment files, backend logic, storage, schema or database data changed.

@@ -302,7 +302,7 @@ export default function ContractsSection({
                       <div className="flex flex-col items-center gap-2 text-center">
                         <ContractSummaryActions
                           contractId={contract.id}
-                          contractTitle={contract.title}
+                          clientName={contract.clientName}
                           contractNumber={contract.contractNumber}
                         />
                       </div>

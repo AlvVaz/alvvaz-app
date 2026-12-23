@@ -1,25 +1,10 @@
 import { NextResponse } from "next/server";
 
+import { buildContractPdfName } from "@/lib/contracts/file-name";
 import { getContractById } from "@/lib/db";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
-
-const normalizePdfFilePart = (value: string) =>
-  value
-    .replace(/[\/:*?"<>|]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-const buildContractPdfBaseName = (
-  title: string | null | undefined,
-  contractNumber: string | null | undefined,
-  fallbackId: string
-) => {
-  const normalizedTitle = normalizePdfFilePart((title ?? "CONTRATO").toUpperCase()) || "CONTRATO";
-  const rawNumber = normalizePdfFilePart((contractNumber ?? fallbackId ?? "").toUpperCase()).replace(/^#+/, "");
-  return rawNumber ? `${normalizedTitle}-#${rawNumber}` : normalizedTitle;
-};
 
 const toAsciiFileName = (value: string) =>
   value
@@ -58,8 +43,7 @@ export async function GET(
     return NextResponse.json({ error: "PDF no generado a\u00fan." }, { status: 404 });
   }
 
-  const fileBaseName = buildContractPdfBaseName(contract.title, contract.contractNumber, contract.id);
-  const fileName = `${fileBaseName}.pdf`;
+  const fileName = `${buildContractPdfName(contract.contractNumber, contract.clientName)}.pdf`;
 
   const supabase = getSupabaseAdmin();
   const { data, error } = await supabase.storage
