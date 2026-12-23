@@ -2,39 +2,24 @@
 
 import { useState } from "react";
 
+import { buildContractPdfName } from "@/lib/contracts/file-name";
 import { cn } from "@/lib/utils";
 
 import { useContractsToast } from "./ContractsToastProvider";
 
 type ContractSummaryActionsProps = {
   contractId: string;
-  contractTitle: string;
+  clientName: string;
   contractNumber?: string | null;
 };
 
 export default function ContractSummaryActions({
   contractId,
-  contractTitle,
+  clientName,
   contractNumber,
 }: ContractSummaryActionsProps) {
   const [isDownloading, setIsDownloading] = useState(false);
   const { push: pushToast } = useContractsToast();
-
-  const buildFileName = () => {
-    const baseTitle =
-      (contractTitle || "CONTRATO")
-        .toUpperCase()
-        .replace(/[\\/:*?"<>|]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim() || "CONTRATO";
-    const normalizedNumber = String(contractNumber ?? "")
-      .toUpperCase()
-      .replace(/[\\/:*?"<>|]/g, " ")
-      .replace(/\s+/g, " ")
-      .replace(/^#+/, "")
-      .trim();
-    return normalizedNumber ? `${baseTitle}-#${normalizedNumber}` : baseTitle;
-  };
 
   const handleViewPdf = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
@@ -67,7 +52,7 @@ export default function ContractSummaryActions({
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `${buildFileName()}.pdf`;
+      link.download = `${buildContractPdfName(contractNumber, clientName)}.pdf`;
       document.body.appendChild(link);
       link.click();
       link.remove();

@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
+import { buildContractPdfName } from "@/lib/contracts/file-name";
 import type { Contract } from "@/lib/db";
 import { renderHtmlToPdf } from "@/lib/pdf/html-to-pdf";
 import { formatTravelRange, isIsoDate, MONTHS_LONG, MONTHS_SHORT, parseIsoDate } from "@/lib/quotes/dates";
@@ -247,7 +248,7 @@ export async function buildContractHtml(contract: Contract) {
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Reserva de viaje · Contrato ${number ? `#${e(number)}` : ""}</title>
+<title>${e(buildContractPdfName(contract.contractNumber, contract.clientName))}</title>
 <style>
 @font-face{font-family:Manrope;font-weight:200 800;src:url(${manrope}) format('truetype')}
 @font-face{font-family:Montserrat;font-weight:100 900;src:url(${montserrat}) format('truetype')}

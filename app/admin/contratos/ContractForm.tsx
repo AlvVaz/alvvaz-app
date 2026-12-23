@@ -4,6 +4,7 @@ import type { FormEvent, KeyboardEvent, MouseEvent, WheelEvent } from "react";
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { buildContractPdfName } from "@/lib/contracts/file-name";
 import type { Contract, TripTraveler } from "@/lib/db";
 import { Button } from "@/components/ui/button";
 import { ThemedSelect } from "@/components/ui/themed-select";
@@ -267,22 +268,6 @@ export function ContractForm({
     seedPaymentPlan?.installmentCount ?? "1"
   );
   const [paymentPlanCountTouched, setPaymentPlanCountTouched] = useState(Boolean(seedPaymentPlan));
-
-  const buildFileName = () => {
-    const baseTitle =
-      (initialContract?.title ?? "CONTRATO")
-        .toUpperCase()
-        .replace(/[\\/:*?"<>|]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim() || "CONTRATO";
-    const contractNumber = String(initialContract?.contractNumber ?? "")
-      .toUpperCase()
-      .replace(/[\\/:*?"<>|]/g, " ")
-      .replace(/\s+/g, " ")
-      .replace(/^#+/, "")
-      .trim();
-    return contractNumber ? `${baseTitle}-#${contractNumber}` : baseTitle;
-  };
 
   const organizerChoices = useMemo(() => {
     const seen = new Set<string>();
@@ -773,7 +758,7 @@ export function ContractForm({
         return;
       }
       const blob = await fileResponse.blob();
-      const file = new File([blob], `${buildFileName()}.pdf`, {
+      const file = new File([blob], `${buildContractPdfName(initialContract.contractNumber, initialContract.clientName)}.pdf`, {
         type: blob.type || "application/pdf",
       });
 
@@ -800,7 +785,7 @@ export function ContractForm({
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `${buildFileName()}.pdf`;
+      link.download = `${buildContractPdfName(initialContract.contractNumber, initialContract.clientName)}.pdf`;
       document.body.appendChild(link);
       link.click();
       link.remove();
