@@ -8,6 +8,7 @@ import { ChevronDown } from "lucide-react";
 import {
   formatMinorAges,
   getMinorAges,
+  isFullPayment,
   type QuoteData,
   type QuoteIncludeItem,
   type QuoteIncludePart,
@@ -646,6 +647,65 @@ export function MinorAgesField({ data, onChange }: MinorAgesFieldProps) {
             <b>Enter</b> listo · <b>Tab</b> siguiente · <b>Esc</b> deshacer
           </p>
         </FieldPopover>
+      ) : null}
+    </>
+  );
+}
+
+// Mínimo por persona (Abierta uses the plain field). An amount updates the document as it's
+// typed. Words ("pago en total") turn on Pago total, which rewrites the text around this field,
+// so they wait until the popover closes, and so does the amount that turns it off again.
+export function DepositField({ data, onChange, placeholder, label }: MinorsFieldProps) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [held, setHeld] = useState<string | null>(null);
+  // Esc restores the value and closes in the same key press, before a render.
+  const heldRef = useRef<string | null>(null);
+  const value = data.depositPerPerson;
+  const fullPayment = isFullPayment(data);
+
+  const hold = (text: string | null) => {
+    heldRef.current = text;
+    setHeld(text);
+  };
+
+  const handleChange = (text: string) => {
+    const next = { ...data, depositPerPerson: text };
+    if (fullPayment || isFullPayment(next)) {
+      hold(text);
+      return;
+    }
+    hold(null);
+    onChange(next);
+  };
+
+  const close = () => {
+    const text = heldRef.current;
+    hold(null);
+    setAnchor(null);
+    if (text !== null && text !== value) onChange({ ...data, depositPerPerson: text });
+  };
+
+  return (
+    <>
+      <FieldTrigger
+        value={value}
+        state={value.trim() ? "filled" : "missing"}
+        placeholder={placeholder}
+        label={label}
+        isOpen={Boolean(anchor)}
+        onOpen={setAnchor}
+      >
+        {fullPayment ? "pago total" : undefined}
+      </FieldTrigger>
+      {anchor ? (
+        <TextPopover
+          anchor={anchor}
+          value={held ?? value}
+          onChange={handleChange}
+          placeholder={placeholder}
+          label={label}
+          onClose={close}
+        />
       ) : null}
     </>
   );

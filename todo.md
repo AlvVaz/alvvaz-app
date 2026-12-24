@@ -39,6 +39,13 @@
 - **Known limit:** picking a Regreso earlier than Salida in the calendar is still read as next year; kept on purpose so New Year trips work.
 - [ ] **Verify in the browser:** new quote from a previous one starts with empty dates; change Salida on a saved quote and check Regreso clears and its calendar opens on Salida's month.
 
+## Cotizaciones: Pago total for trips too close for a deposit (2026-12-24)
+
+- **Report (client):** for trips leaving in a few days, agents typed "PAGO TOTAL" in Mínimo por persona, and the quote read "Con $PAGO TOTAL como mínimo por persona", "$" with no amount and a liquidación date already past.
+- [x] Reserva con, Liquidación and the "1" note switch to the Pago total texts, by date or by typing words instead of an amount. Rules in `feat-quoting.md`. Aéreo, terrestre and internacional; Abierta unchanged.
+- **Checked:** deposit quotes render exactly as before on all four types, date and typing rules scripted, editor tested in Chrome with a fake API. Lint and typecheck clean.
+- [ ] **Verify in the browser** (logged in): new quote with a close Salida, save, open the PDF.
+
 ## Storage egress (2026-11-15)
 
 - **Problem:** Supabase Free plan cached egress hit 17.82 / 5 GB in the 18 Oct-18 Nov 2026 cycle (also over in the previous cycle). Supabase warned the org would be restricted from 17 Nov 2026 if still over quota; usage resets 18 Nov. Free plan overages are not billed; restriction lifts at reset or immediately on upgrade to Pro. Owner was considering Pro to avoid downtime.

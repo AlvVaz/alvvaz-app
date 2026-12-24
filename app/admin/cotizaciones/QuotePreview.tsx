@@ -49,6 +49,7 @@ import {
 import { FlightDateField, FlightTimeField, LiquidationDateField, TravelDatesField } from "./DateFields";
 import {
   ChoiceField,
+  DepositField,
   IncludeField,
   InlineField,
   INLINE_FIELD_CSS,
@@ -313,6 +314,8 @@ function buildEdit(
         <LiquidationDateField data={data} onChange={onChange} part={field} {...FIELD_PLACEHOLDERS[field]} />
       ) : field === "minors" ? (
         <MinorsField data={data} onChange={onChange} {...FIELD_PLACEHOLDERS[field]} />
+      ) : field === "depositPerPerson" && !open ? (
+        <DepositField data={data} onChange={onChange} {...FIELD_PLACEHOLDERS[field]} />
       ) : field === "vendorName" && vendorOptions?.length ? (
         <ChoiceField
           value={data[field]}

@@ -20,6 +20,7 @@ import {
 import {
   formatMinorAges,
   getMinorAges,
+  isFullPayment,
   QUOTE_HIDDEN_FIELDS,
   quoteOptionLetter,
   type QuoteData,
@@ -351,6 +352,8 @@ export function QuoteDocument({ data, folio, logoSrc, fonts, className, edit }: 
   // the liquidation block hidden, the "N días" are typed in the deposit note.
   const perPersonInReserve = !isSectionVisible(open, "deposit");
   const daysInDeposit = !isSectionVisible(open, "liquidation");
+  // Paid in full to reserve: Reserva con, Liquidación and the "1" note change their text.
+  const fullPayment = isFullPayment(data);
 
   // "2 ADULTOS Y 1 MENOR". Menores only shows when there are any, except at the
   // header input while editing, so it can be filled in.
@@ -457,13 +460,21 @@ export function QuoteDocument({ data, folio, logoSrc, fonts, className, edit }: 
               }}
             >
               {/* Calculated from Mínimo por persona × pasajeros (lib/quotes/derived.ts), never typed. */}
-              <span style={{ fontSize: "28px", fontWeight: 800, whiteSpace: "nowrap" }}>
-                ${perPersonOnly ? f("depositPerPerson", !perPersonInReserve) : f("depositTotal", true)}
-              </span>
-              <span style={{ fontSize: "10px", fontWeight: 700, color: "#5d6b84" }}>{data.currency}</span>
+              {fullPayment ? (
+                <span style={{ fontSize: "22px", fontWeight: 800, whiteSpace: "nowrap" }}>PAGO TOTAL</span>
+              ) : (
+                <>
+                  <span style={{ fontSize: "28px", fontWeight: 800, whiteSpace: "nowrap" }}>
+                    ${perPersonOnly ? f("depositPerPerson", !perPersonInReserve) : f("depositTotal", true)}
+                  </span>
+                  <span style={{ fontSize: "10px", fontWeight: 700, color: "#5d6b84" }}>{data.currency}</span>
+                </>
+              )}
             </div>
             <div style={{ marginTop: "4px", fontSize: "11px", color: "#5d6b84" }}>
-              {perPersonOnly ? (
+              {fullPayment ? (
+                "requerido para reservar"
+              ) : perPersonOnly ? (
                 t("reserveEach")
               ) : (
                 <>
@@ -475,6 +486,16 @@ export function QuoteDocument({ data, folio, logoSrc, fonts, className, edit }: 
         );
       }
       case "liquidation":
+        if (fullPayment) {
+          return (
+            <div style={{ marginTop: "14px", breakInside: "avoid" }}>
+              <div style={{ fontSize: "12.5px", fontWeight: 700 }}>{t("liquidationTitle")}</div>
+              <div style={{ marginTop: "2px", fontSize: "11px", lineHeight: 1.4, color: "#dbe3f0" }}>
+                Pago total al momento de reservar.
+              </div>
+            </div>
+          );
+        }
         return (
           <div style={{ marginTop: "14px", display: "flex", gap: "12px", alignItems: "flex-start", breakInside: "avoid" }}>
             <div
@@ -880,13 +901,28 @@ export function QuoteDocument({ data, folio, logoSrc, fonts, className, edit }: 
                 {t("depositEnd")}
               </span>
             ) : (
+              // One <b> for both texts, so the amount's field keeps its focus when they switch.
               <span>
-                Con <b>${f("depositPerPerson")} como mínimo por persona</b> podemos reservar, y estar dando el
-                resto poco a poco, <b>semanal, quincenal o mensual</b>. Teniendo que estar{" "}
+                {fullPayment ? "Por la cercanía de la fecha de viaje, se requiere el " : "Con "}
                 <b>
-                  liquidado {f("liquidationDays", true)} {plural(data.liquidationDays, "día", "días")} antes del viaje
+                  {fullPayment ? null : "$"}
+                  {fullPayment && !edit ? "pago total" : f("depositPerPerson")}
+                  {fullPayment ? null : " como mínimo por persona"}
                 </b>
-                .
+                {fullPayment ? (
+                  " para reservar."
+                ) : (
+                  <>
+                    {" "}
+                    podemos reservar, y estar dando el resto poco a poco, <b>semanal, quincenal o mensual</b>. Teniendo
+                    que estar{" "}
+                    <b>
+                      liquidado {f("liquidationDays", true)} {plural(data.liquidationDays, "día", "días")} antes del
+                      viaje
+                    </b>
+                    .
+                  </>
+                )}
               </span>
             )}
           </div>

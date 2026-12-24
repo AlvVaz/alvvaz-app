@@ -2,13 +2,14 @@ import {
   addDays,
   daysBetween,
   formatTravelRange,
+  fromLiquidationParts,
   fromShortDate,
   parseIsoDate,
   toIsoDate,
   toLiquidationParts,
   toShortDate,
 } from "@/lib/quotes/dates";
-import type { QuoteData, QuoteIncludeItem } from "@/lib/quotes/types";
+import { FULL_PAYMENT_TEXT, isFullPayment, type QuoteData, type QuoteIncludeItem } from "@/lib/quotes/types";
 
 // Money is typed without "$" ("1,500"); returns null when it isn't a number.
 function parseAmount(value: string) {
@@ -55,6 +56,9 @@ function shortDateOnOrAfter(text: string, fromIso: string) {
     .map((candidate) => fromShortDate(text, candidate))
     .find((iso): iso is string => iso !== null && iso >= fromIso) ?? null;
 }
+
+const liquidationToIso = (data: QuoteData) =>
+  fromLiquidationParts(data.liquidationDay, data.liquidationMonth, data.liquidationYear);
 
 // The room every option shares (lowercase), or "" when they differ or none is typed:
 // the "Incluye" stay line only names the room when it's true for every option.
@@ -152,12 +156,27 @@ export function applyDerivedFields(previous: QuoteData, next: QuoteData): QuoteD
     }
   }
 
+  // Pago total: no time left for a deposit when the liquidación is today or already past. Only
+  // checked when that date changes, so an amount typed afterwards stays. Moving the trip away
+  // clears it, unless it was typed by hand on a trip that wasn't that close.
+  if (!result.open) {
+    const today = toIsoDate(new Date());
+    const before = liquidationToIso(previous);
+    const after = liquidationToIso(result);
+    if (after && after !== before) {
+      if (after <= today) result.depositPerPerson = FULL_PAYMENT_TEXT;
+      else if (before && before <= today && isFullPayment(result)) result.depositPerPerson = "";
+    }
+    // However it was typed ("pago en total"), it's kept as the same text.
+    if (isFullPayment(result)) result.depositPerPerson = FULL_PAYMENT_TEXT;
+  }
+
   // Reserva con = Mínimo por persona × everyone going (adultos + menores; ages don't
   // matter). It can't be typed, so it's cleared until the amount and head count are both there.
   if (
     next.adults !== previous.adults ||
     next.minors !== previous.minors ||
-    next.depositPerPerson !== previous.depositPerPerson
+    result.depositPerPerson !== previous.depositPerPerson
   ) {
     const people = (parseAmount(next.adults) ?? 0) + (parseAmount(next.minors) ?? 0);
     const perPerson = parseAmount(result.depositPerPerson);

@@ -206,6 +206,24 @@ export const QUOTE_OPTIONAL_FIELDS: QuoteTextField[] = [
   "returnPoint",
 ];
 
+// Pago total: the trip leaves too soon to pay in parts, so it's paid in full to reserve and the
+// quote says so instead of the deposit texts. It's on when Mínimo por persona has words instead
+// of an amount: typed by hand ("pago en total") or filled from the dates (lib/quotes/derived.ts).
+// Abierta doesn't use it; its texts are edited by hand.
+export const FULL_PAYMENT_TEXT = "PAGO TOTAL";
+
+export function isFullPayment(data: Pick<QuoteData, "depositPerPerson" | "open">) {
+  return !data.open && /\p{L}/u.test(data.depositPerPerson) && !/\d/.test(data.depositPerPerson);
+}
+
+// Not shown with Pago total, so they don't count in "Faltan" either.
+export const FULL_PAYMENT_HIDDEN_FIELDS: QuoteTextField[] = [
+  "liquidationDay",
+  "liquidationMonth",
+  "liquidationYear",
+  "liquidationDays",
+];
+
 // Fields a type doesn't show at all (not on the document, not counted in "Faltan").
 // Internacional has no flight times: the SALIDA / REGRESO cards show only the date.
 export const QUOTE_HIDDEN_FIELDS: Record<QuoteKind, QuoteTextField[]> = {
@@ -293,8 +311,8 @@ export function getQuoteSaveError(data: QuoteData) {
 // over; the client and the people start empty, and so does Reserva con, which is
 // calculated from the people. Dates and flight times start empty too: every trip has
 // its own, and an old Regreso left in place made the year guess jump ahead (e.g. Salida
-// 27 may + old Regreso 25 may -> 25 may of the next year). The editor sets today's date
-// and the Vendedor.
+// 27 may + old Regreso 25 may -> 25 may of the next year). Pago total starts empty as well,
+// since it depends on the dates. The editor sets today's date and the Vendedor.
 export function createQuoteDataFrom(source: QuoteData): QuoteData {
   return {
     ...source,
@@ -304,6 +322,7 @@ export function createQuoteDataFrom(source: QuoteData): QuoteData {
     minors: "",
     minorAges: [],
     depositTotal: "",
+    depositPerPerson: isFullPayment(source) ? "" : source.depositPerPerson,
     travelDates: "",
     travelRange: null,
     departureDate: "",

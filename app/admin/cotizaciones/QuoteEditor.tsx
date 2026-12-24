@@ -20,8 +20,10 @@ import {
   createEmptyQuoteData,
   createQuoteDataFrom,
   formatQuoteDate,
+  FULL_PAYMENT_HIDDEN_FIELDS,
   getMinorAges,
   getQuoteSaveError,
+  isFullPayment,
   isQuoteFieldOptional,
   QUOTE_HIDDEN_FIELDS,
   QUOTE_OPTIONAL_FIELDS,
@@ -240,8 +242,13 @@ export function QuoteEditor({
 
   // Each option counts its hotel, price, room and stars; each menor counts its age. Fields this
   // type doesn't show (e.g. internacional's flight times) don't count, nor do Abierta's optional
-  // ones (people, times) and the ones only shown in a section it hides.
-  const sectionFields = data.open ? hiddenSectionFields(data.open) : [];
+  // ones (people, times) and the ones only shown in a section it hides, nor the liquidación
+  // with Pago total.
+  const sectionFields = data.open
+    ? hiddenSectionFields(data.open)
+    : isFullPayment(data)
+      ? FULL_PAYMENT_HIDDEN_FIELDS
+      : [];
   const requiredFields = REQUIRED_FIELDS.filter(
     (field) =>
       !QUOTE_HIDDEN_FIELDS[data.kind].includes(field) &&
