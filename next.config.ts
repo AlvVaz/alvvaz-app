@@ -26,10 +26,11 @@ const nextConfig: NextConfig = {
     root: __dirname,
   },
   images: {
-    // Vercel never processes images (Hobby image optimization limits). Supabase
-    // resizes Storage images; /public files are served as-is. See the loader file.
-    loader: "custom",
-    loaderFile: "./lib/supabase/image-loader.ts",
+    // Serve every image as stored. Resizing on the fly kept exceeding monthly quotas
+    // (Vercel image optimization, then Supabase image transformations). Files are
+    // shrunk once instead: on upload (lib/supabase/public-uploads.ts) and, for older
+    // photos, by scripts/shrink-old-photos.mjs.
+    unoptimized: true,
   },
 };
 

@@ -1,12 +1,11 @@
 "use client";
 
-import { getImageProps } from "next/image";
+import Image, { getImageProps } from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { FallbackImage } from "@/components/fallback-image";
 import { cn } from "@/lib/utils";
 
-// Shared by the rendered <Image> and the preloader so both request the same optimized file.
+// Shared by the rendered <Image> and the preloader so both request the same file.
 const SLIDE_SIZES = "(max-width: 768px) 100vw, 60vw";
 
 type CarouselImage = {
@@ -80,8 +79,7 @@ export function ImageCarousel({
   const preloadSrc = useCallback((src: string) => {
     if (!src || preloadedSrcSet.current.has(src)) return;
     preloadedSrcSet.current.add(src);
-    // Preload the optimized variant next/image will render, not the raw original
-    // (raw Supabase originals are several MB each and count against storage egress).
+    // Preload the same URL next/image will render, so each file downloads once.
     const { props } = getImageProps({ src, alt: "", fill: true, sizes: SLIDE_SIZES });
     const img = new window.Image();
     img.decoding = "async";
@@ -168,7 +166,7 @@ export function ImageCarousel({
             className="relative h-full w-full flex-shrink-0 bg-brand-100/30"
             aria-hidden={index !== imageIndex}
           >
-            <FallbackImage
+            <Image
               src={image.src}
               alt={image.alt}
               fill

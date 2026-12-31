@@ -72,6 +72,21 @@
 - [ ] **Vercel Hobby plan (revisit before launch):** Hobby is for non-commercial use per Vercel's fair use terms, so the live business site may need Pro. Over Hobby image limits, new images fail with 402 (cached ones keep working); no charges.
 - [ ] **Merged branches:** `fix/storage-egress` and `fix/magazine-next-image` can be deleted locally and on GitHub.
 
+## No image resizing (2026-12-31, branch `fix/no-image-resizing`)
+
+- **Problem:** Supabase image transformations 316/100. The public site shows 316 different photos (264 magazine, 52 promotions) and each one counts once a month, so every cycle goes over regardless of traffic.
+- **Cause:** photos uploaded before 2026-11-15 are still ~2 MB, so they needed a resizer. Vercel's quota broke first, then Supabase's.
+- **Changes:**
+  - `next.config.ts`: `images.unoptimized: true`. Files are served as stored. Removed the Supabase loader and `FallbackImage`.
+  - `scripts/shrink-old-photos.mjs`: makes a small WebP copy (`web/` subfolder) of each old photo and points the DB at it. Originals are kept.
+  - `FlipBook`: loads only the pages around the open one. Phones used to request the whole issue on open (38 photos, now 4).
+  - Uploads: unique file names (a replaced photo shows right away), HEIC rejected with a message, and Safari compresses to JPEG (it can't write WebP and was uploading full-size files).
+- [x] Small copies uploaded to Storage (`--upload`).
+- [ ] **Merge and wait for the production deploy.** Until the next step the site serves the full-size originals.
+- [ ] **Right after the deploy:** `node --env-file=.env.local scripts/shrink-old-photos.mjs --switch`. Not before: the old site would send every copy through Supabase resizing. It saves the old links in `backups/` for `--undo`.
+- [ ] **Verify:** `/promociones` and one magazine issue load `/web/...webp` files and no `/render/image/` URLs.
+- [ ] **Supabase Spend Cap:** turn it on only after 2027-01-16 and with this live.
+
 ## Images off Vercel (2026-12-18, branch `image-loader`)
 
 - **Problem:** Vercel Hobby image optimization over limit (cache writes 209K/100K, reads 351K/300K, transformations 4.8K/5K). Over the limit, new images fail with 402. Owner wants no Vercel image processing and no extra cost.
