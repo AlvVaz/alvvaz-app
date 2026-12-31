@@ -39,7 +39,9 @@ export async function POST(request: Request) {
       }
 
       const safeName = name.replace(/[/\\]/g, "_");
-      const storagePath = `promotions/${promotionId}/${safeName}`;
+      // Unique per upload: replacing a photo under the same name would keep showing the old
+      // one to returning visitors, because public files are cached for 7 days.
+      const storagePath = `promotions/${promotionId}/${Date.now()}-${index}-${safeName}`;
 
       const { data, error } = await supabase.storage
         .from(bucket)
